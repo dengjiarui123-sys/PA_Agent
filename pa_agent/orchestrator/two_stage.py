@@ -1741,6 +1741,13 @@ class TwoStageOrchestrator:
         original_model = (
             self._settings.provider.model if self._settings is not None else ""
         )
+        from pa_agent.config.settings import is_codex_cli_model
+        if is_codex_cli_model(original_model):
+            return self._client.stream_chat(
+                messages, on_reasoning_token=on_reasoning_token,
+                on_content_token=on_content_token, cancel_token=cancel_token,
+                thinking=thinking, reasoning_effort=reasoning_effort,
+            )
         tried_qclaw = False
         tried_workbuddy = False
         tried_trae_cn = False

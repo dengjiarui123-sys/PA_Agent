@@ -325,6 +325,10 @@ class FreeChatSession:
         except BaseException as exc:  # noqa: BLE001
             if _is_cancel(exc):
                 raise
+            from pa_agent.config.settings import is_codex_cli_model
+            provider = getattr(self._settings, "provider", None)
+            if is_codex_cli_model(getattr(provider, "model", "")):
+                raise
             primary_exc = exc
 
         logger.warning(

@@ -176,11 +176,16 @@ class Settings(BaseModel):
     tushare: TushareSettings = Field(default_factory=TushareSettings)
 
 
+def is_codex_cli_model(model: str | None) -> bool:
+    value = (model or "").strip()
+    return value == "codex-cli" or value.startswith("codex-cli/")
+
+
 def provider_api_key_configured(settings: Settings | None) -> bool:
     """Return True when a non-empty API key is loaded in memory."""
     if settings is None:
         return False
-    return bool((settings.provider.api_key or "").strip())
+    return is_codex_cli_model(settings.provider.model) or bool((settings.provider.api_key or "").strip())
 
 
 # ── Persistence ───────────────────────────────────────────────────────────────

@@ -36,14 +36,13 @@ def test_mt5_in_ui_choices():
     assert "akshare" not in ui_kinds
 
 
-def test_ashare_hidden_in_ui_by_default():
-    """A股数据源默认不在界面显示：开关是代码常量，UI 里不暴露。"""
+def test_ashare_available_in_ui_by_default():
+    """A 股入口可选，且连接到已有的东方财富数据实现。"""
     import pa_agent.data.factory as factory
 
-    assert factory.SHOW_ASHARE_DATA_SOURCE is False
-    assert "ashare" not in {k for k, _ in DATA_SOURCE_CHOICES}
-    assert [k for k, _ in DATA_SOURCE_CHOICES] == ["mt5", "tradingview"]
-    # 只是不显示，kind 本身仍然合法：脚本/后端照样能创建
+    assert factory.SHOW_ASHARE_DATA_SOURCE is True
+    assert "ashare" in {k for k, _ in DATA_SOURCE_CHOICES}
+    assert [k for k, _ in DATA_SOURCE_CHOICES] == ["mt5", "tradingview", "ashare"]
     assert normalize_data_source_kind("ashare") == "ashare"
     assert isinstance(create_data_source("ashare"), EastMoneySource)
 

@@ -55,10 +55,12 @@ class AppContext:
         from pa_agent.ai.trae_connector import sync_trae_cn_provider_on_load
         from pa_agent.ai.qoder_connector import sync_qoder_cn_provider_on_load
 
-        sync_qclaw_agent_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
-        sync_workbuddy_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
-        sync_trae_cn_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
-        sync_qoder_cn_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
+        from pa_agent.config.settings import is_codex_cli_model
+        if not is_codex_cli_model(settings.provider.model):
+            sync_qclaw_agent_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
+            sync_workbuddy_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
+            sync_trae_cn_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
+            sync_qoder_cn_provider_on_load(settings, save_path=SETTINGS_JSON_PATH)
 
         # ── Logging (with API key masking) ────────────────────────────────────
         configure_logging(api_key=settings.provider.api_key)

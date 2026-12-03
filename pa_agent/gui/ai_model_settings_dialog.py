@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from pa_agent.config.settings import Settings, save_settings
+from pa_agent.config.settings import Settings, save_settings, is_codex_cli_model
 from pa_agent.config.paths import SETTINGS_JSON_PATH
 from pa_agent.ai.qclaw_connector import (
     detect_qclaw,
@@ -71,6 +71,9 @@ class AIModelSettingsDialog(QDialog):
 
         self._model_edit = QLineEdit()
         form.addRow("模型 (model):", self._model_edit)
+        codex_button = QPushButton("使用本机 Codex CLI（无需 API Key）")
+        codex_button.clicked.connect(self._select_codex)
+        form.addRow("", codex_button)
 
         self._base_url_edit = QLineEdit()
         form.addRow("Base URL:", self._base_url_edit)
@@ -145,6 +148,12 @@ class AIModelSettingsDialog(QDialog):
         if idx >= 0:
             self._reasoning_effort_combo.setCurrentIndex(idx)
 
+    def _select_codex(self) -> None:
+        self._model_edit.setText("codex-cli")
+        self._base_url_edit.clear()
+        self._api_key_edit.clear()
+        self._glm_key_edit.clear()
+
     def _on_save(self) -> None:
         p = self._settings.provider
         model = self._model_edit.text().strip()
@@ -152,7 +161,14 @@ class AIModelSettingsDialog(QDialog):
         api_key = self._api_key_edit.text().strip()
 
         # Explicit model aliases win over stale base_url (openclaw_wb before openclaw).
-        if is_openclaw_wb_model(model) or should_use_workbuddy_provider(model, base_url):
+        if is_codex_cli_model(model):
+            p.model = model
+            p.base_url = ""
+            p.api_key = ""
+            p.api_key_encrypted = ""
+            p.fallbacks = []
+            p.backup_glm_api_key = ""
+        elif is_openclaw_wb_model(model) or should_use_workbuddy_provider(model, base_url):
             p.api_key = api_key
             err = self._apply_workbuddy_provider(preferred_model=model)
             if err:
@@ -188,7 +204,8 @@ class AIModelSettingsDialog(QDialog):
         p.thinking = self._thinking_check.isChecked()
         p.reasoning_effort = self._reasoning_effort_combo.currentText()  # type: ignore[assignment]
 
-        self._apply_glm_backup_key(p)
+        if not is_codex_cli_model(model):
+            self._apply_glm_backup_key(p)
 
         save_settings(self._settings, SETTINGS_JSON_PATH)
         self.accept()
@@ -247,6 +264,8 @@ class AIModelSettingsDialog(QDialog):
 
     @staticmethod
     def _validate_provider_fields(model: str, base_url: str) -> str | None:
+        if is_codex_cli_model(model):
+            return None
         if is_openclaw_model(model) or should_use_qclaw_provider(model, base_url):
             return None
         if is_openclaw_wb_model(model) or should_use_workbuddy_provider(model, base_url):

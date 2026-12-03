@@ -17,6 +17,10 @@ def create_ai_client(
     """Return TraeClient for ``openclaw_twc*``, QoderClient for
     ``openclaw_qc*``, else LLMClient."""
     log = logger_ or logging.getLogger(__name__)
+    from pa_agent.ai.codex_client import CodexClient, is_codex_model
+    if is_codex_model(settings.model):
+        return CodexClient(settings=settings, logger_=log)
+
     if is_openclaw_twc_model(settings.model):
         from pa_agent.ai.trae_client import TraeClient
 
